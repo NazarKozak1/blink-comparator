@@ -221,7 +221,7 @@ No API keys are needed: S3, SIMBAD and the Gaia archive are queried anonymously.
 
 - **Anna Hurska**: team captain, scientific guidance
 - **Nazar Kozak**: data engineering, backend, deployment
-- **Vira Pisotska**: UI/UX design, BI analytics
+- **Vira Pisotska**: Product designer, UI/UX design, BI analytics, QA
 
 ## Data and credits
 
