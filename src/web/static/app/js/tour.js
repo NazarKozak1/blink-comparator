@@ -1,22 +1,31 @@
-// Guided tour of Explore, started by a click on Platy there (platy.js calls window.__tour). The page is dimmed,
-// the current controls show through rounded cut-outs, and Platy's bubble sits next to them. Steps switch modes and
-// open sections to show the result; everything is put back on exit.
+// Guided tour of the site, started from Platy (platy.js calls window.__tour): one step on Home, then Explore,
+// Analytics and a last word from Platy. The page is dimmed, the current controls show through rounded cut-outs, and Platy's bubble sits next to
+// them. Steps switch modes and open sections to show the result; everything is put back on exit.
 import * as explore from "./explore.js";
 import { PRESETS } from "./presets.js";
 import { S } from "./state.js";
 import { $ } from "./util.js";
 
 // s: cut-outs; an array inside is one cut-out around several elements. The first cut-out is the main one (scrolled to).
+// click: a click inside a cut-out goes on; then: after a pause the tour does the action itself and shows its cut-outs.
 const STEPS = [
-  { t: "Navigation", s: ["nav"], x: "Three main sections. Let’s explore the sky." },
-  { t: "Search", s: [".search"], x: "Enter coordinates or a name — you get every SPHEREx photo of that place." },
-  { t: "View modes", s: ["#mode"], x: "Four ways to look, pick the one for your task." },
-  { t: "Frames", s: ["#stage", "#mode [data-v=frames]"], mode: "frames", x: "Study a single photo in detail." },
+  { t: "Start here", s: ["#v-home [data-go=explore]", "nav [data-v=explore]"], view: "home", click: true,
+    x: "Click Explore to start." },
+  { t: "Search", s: [[".search .qbox", "#go", ".search [data-go=random]"]],
+    x: "Enter coordinates or a name — you get every SPHEREx photo of that place — or use Random patch." },
+  { t: "Sky sphere", s: ["nav [data-v=sphere]"],
+    x: "A map of the sky with real stars and constellations. From there you can open any place in Explore." },
+  { t: "View modes", s: ["#mode"], x: "Now let’s see how the four views differ." },
+  { t: "Frames", s: ["#stage", "#mode [data-v=frames]"], mode: "frames",
+    x: "Every single photo of this place, one by one — step through them to study an object in detail." },
+  { t: "Stacks", s: ["#stage", "#mode [data-v=stacks]"], mode: "stacks",
+    x: "All photos of one visit added together — fainter objects become visible." },
   { t: "Blink", s: ["#stage", "#mode [data-v=blink]"], mode: "blink", play: true,
     x: "Two visits, same contrast: moving, appearing or vanishing objects jump out." },
   { t: "Diff", s: ["#stage", "#mode [data-v=diff]"], mode: "diff",
     x: "The difference between images: moving or changing objects show up as bright and dark spots." },
-  { t: "Spectrum", s: ["#stage", "#t-spec"], mode: "frames", tool: true, x: "Click a source to see its spectrum." },
+  { t: "Spectrum", s: ["#t-spec"], mode: "frames", then: { s: ["#stage", "#t-spec"], tool: true },
+    x: "Press Spectrum, then click an object in the image to get its spectrum." },
   { t: "This point", s: ["#pin"], mode: "frames", pin: true,
     x: "Known stars and objects come from catalogues, so you can tell the known from the unknown." },
   { t: "Field size", s: [["label[for=fov]", "#fov"]], mode: "frames", x: "Choose how large an area to look at." },
@@ -27,8 +36,12 @@ const STEPS = [
     x: "For experienced users: colour band, same contrast, background (sky median or NASA zodiacal-light model), "
       + "stacking (minmax, sigma, mean), stacking window (one visit, one day or custom dates), comparing two methods." },
   { t: "Analytics", s: ["#v-analytics .panel"], view: "analytics", x: "Area analytics: an overview of everything in this field." },
+  { t: "Any time", s: ["#mbtn"], view: "analytics", x: "Want to take the tour again? Just click me anytime." },
 ];
+const TOOLS = ["explore", "sphere", "sphere-classic", "analytics"];     // from these pages the tour skips the Home step
+const THEN_MS = 1300;
 const PAD = 8, R = 14, GAP = 16;
+const STILL = 10;       // frames without movement of the cut-outs before the bubble takes its place for the step
 let T = null;           // the running tour
 
 const reduced = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -44,8 +57,8 @@ function until(cond, ms) {
 // ---------- page state ----------
 function snapshot() {
   const side = document.querySelector(".side");
-  return { mode: S.mode, tool: S.tool === "spectrum", play: !!explore.field().play, pin: explore.field().pin,
-    adv: $("adv").open, view: $("viewfold").getAttribute("aria-expanded") === "true", hash: viewOf(),
+  return { q: S.q, mode: S.mode, tool: S.tool === "spectrum", play: !!explore.field().play, pin: explore.field().pin,
+    adv: $("adv").open, view: $("viewfold").getAttribute("aria-expanded") === "true", hash: location.hash,
     x: scrollX, y: scrollY, side: side ? side.scrollTop : 0 };
 }
 function setPlay(on) { if (!!explore.field().play !== on) explore.toggle(); }
@@ -63,25 +76,29 @@ async function apply(st, seq) {
   if (seq !== T.seq) return;
   if (st.mode && S.mode !== st.mode && (D.epochs.length >= 2 || !["blink", "diff"].includes(st.mode))) explore.setMode(st.mode);
   setPlay(!!st.play || (T.saved.play && !st.mode));
-  explore.setTool(!!st.tool || T.saved.tool);
+  explore.setTool(!!st.tool || (T.then && !!st.then?.tool) || T.saved.tool);
   if (st.pin && D.info && !T.pinned) { explore.pinSky(D.info.ra, D.info.dec); T.pinned = true; }
 }
 
 function restore() {
   const s = T.saved;
-  goto(s.hash);
+  if (location.hash !== s.hash) location.hash = s.hash;
   setPlay(false);
-  if (S.mode !== s.mode) explore.setMode(s.mode);
-  setPlay(s.play);
+  if (!s.q) explore.clear();            // the tour opened Barnard's Star itself: back to no field
+  else {
+    if (S.mode !== s.mode) explore.setMode(s.mode);
+    setPlay(s.play);
+    if (T.pinned) explore.setPin(s.pin);
+  }
   explore.setTool(s.tool);
-  if (T.pinned) explore.setPin(s.pin);
   $("adv").open = s.adv;
   setView(s.view);
-  requestAnimationFrame(() => {
+  // scroll back once the page of the saved address is shown (hashchange routing runs first)
+  setTimeout(() => requestAnimationFrame(() => {
     scrollTo(s.x, s.y);
     const side = document.querySelector(".side");
     if (side) side.scrollTop = s.side;
-  });
+  }), 50);
 }
 
 // ---------- geometry ----------
@@ -132,15 +149,37 @@ function build() {
   return el;
 }
 
+// Bubble place for the whole step: next to the cut-outs of both phases, so it does not move when the second
+// phase starts; if no place is free (a cut-out taller than the free screen, a phone), at the bottom.
+function spot(st, bw, bh) {
+  const all = st.s.concat(st.then ? st.then.s : []).map(rectOf).filter(Boolean);
+  const p = place(all, bw, bh);
+  return all.some((h) => overlap(p, h) > 0) ? { x: Math.max(8, (innerWidth - bw) / 2), y: innerHeight - bh - 8, w: bw, h: bh } : p;
+}
+
+// cut-outs under the fixed bubble end above it (or start below it)
+function clip(want, p) {
+  return want.map((h) => {
+    if (overlap(p, h) <= 0) return h;
+    if (p.y > h.y) return { ...h, h: Math.max(0, Math.min(h.y + h.h, p.y - GAP) - h.y) };
+    const y = Math.min(h.y + h.h, p.y + p.h + GAP);
+    return { ...h, y, h: h.y + h.h - y };
+  });
+}
+
 function draw() {
   if (!T) return;
   const st = STEPS[T.i], bub = $("tour-bub");
-  let want = st.s.map(rectOf).filter(Boolean), p = place(want, bub.offsetWidth, bub.offsetHeight);
-  if (want.some((h) => overlap(p, h) > 0)) {
-    // a cut-out taller than the free screen (a phone): bubble at the bottom, the cut-outs end above it
-    p = { x: Math.max(8, (innerWidth - bub.offsetWidth) / 2), y: innerHeight - bub.offsetHeight - 8 };
-    want = want.map((h) => ({ ...h, h: Math.max(0, Math.min(h.y + h.h, p.y - GAP) - h.y) }));
+  let want = (T.then ? st.then.s : st.s).map(rectOf).filter(Boolean);
+  // the bubble takes its place once the cut-outs stand still after scrolling, then stays there for the step
+  const sig = want.map((h) => [h.x, h.y, h.w, h.h].map(Math.round).join()).join("|");
+  T.still = sig === T.sig ? T.still + 1 : 0; T.sig = sig;
+  if (!T.p && T.armed && (T.still >= STILL || performance.now() - T.armed > 1500)) {
+    T.p = spot(st, bub.offsetWidth, bub.offsetHeight);
+    bub.style.transform = `translate(${Math.round(T.p.x)}px,${Math.round(T.p.y)}px)`;
+    if (bub.classList.contains("wait")) { void bub.offsetWidth; bub.classList.remove("wait"); }    // appears in place, no slide
   }
+  if (T.p) want = clip(want, { ...T.p, w: bub.offsetWidth, h: bub.offsetHeight });
   const holes = $("tour-holes"), rings = $("tour-rings"), k = reduced() || T.cur.length !== want.length ? 1 : 0.25;
   if (T.cur.length !== want.length) T.cur = want.map((w) => ({ ...(T.cur[0] || w) }));
   T.cur.forEach((c, j) => { ["x", "y", "w", "h"].forEach((p) => { c[p] += (want[j][p] - c[p]) * k; }); });
@@ -153,21 +192,18 @@ function draw() {
   T.cur.forEach((c, j) => [holes.children[j], rings.children[j]].forEach((e) => {
     e.setAttribute("x", c.x); e.setAttribute("y", c.y); e.setAttribute("width", Math.max(0, c.w)); e.setAttribute("height", Math.max(0, c.h));
   }));
-  if (Math.abs(p.x - T.bx) > 0.5 || Math.abs(p.y - T.by) > 0.5) {
-    T.bx = p.x; T.by = p.y; bub.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
-  }
   T.raf = requestAnimationFrame(draw);
 }
 
 // main cut-out into view; on a phone also leave room for the bubble under or over it
 function reveal(st) {
-  const el = document.querySelector([].concat(st.s[0])[0]);
+  const main = (T.then ? st.then.s : st.s)[0], el = document.querySelector([].concat(main)[0]);
   if (!el) return;
   el.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
   if (!narrow()) return;
   setTimeout(() => {
     if (!T) return;
-    const r = rectOf(st.s[0]), bh = $("tour-bub").offsetHeight;
+    const r = rectOf(main), bh = $("tour-bub").offsetHeight;
     if (!r) return;
     const top = r.h + bh + GAP <= innerHeight - 16 ? (innerHeight - r.h - bh - GAP) / 2 : 8;
     scrollBy({ top: r.y - top, behavior: reduced() ? "auto" : "smooth" });
@@ -177,7 +213,7 @@ function reveal(st) {
 async function go(i) {
   if (!T || i < 0 || i >= STEPS.length) return;
   const st = STEPS[i], seq = ++T.seq;
-  T.i = i;
+  T.i = i; T.then = false; T.p = null; T.armed = 0;
   const bub = $("tour-bub");
   bub.classList.add("swap");
   $("tour-t").textContent = st.t;
@@ -188,7 +224,22 @@ async function go(i) {
   setTimeout(() => bub.classList.remove("swap"), 30);
   $("tour-next").focus({ preventScroll: true });
   await apply(st, seq);
-  if (seq === T.seq) setTimeout(() => { if (T && seq === T.seq) reveal(st); }, 60);
+  if (seq === T.seq) {
+    setTimeout(() => {
+      if (!T || seq !== T.seq) return;
+      reveal(st);
+      // the phone scroll of reveal() starts after 350 ms
+      setTimeout(() => { if (T && seq === T.seq) T.armed = performance.now(); }, reduced() ? 0 : narrow() ? 420 : 80);
+    }, 60);
+  }
+  if (st.then && seq === T.seq) {
+    setTimeout(() => {
+      if (!T || seq !== T.seq) return;
+      T.then = true;
+      if (st.then.tool) explore.setTool(true);
+      reveal(st);
+    }, reduced() ? 300 : THEN_MS);
+  }
   document.body.dataset.tourStep = String(i + 1);      // for the checks
 }
 
@@ -203,25 +254,41 @@ function onKey(e) {
   e.preventDefault(); e.stopImmediatePropagation();
 }
 
+// a new screen size: a new place for the bubble
+function onResize() { if (T) { T.p = null; T.armed = performance.now(); } }
+
+// on a step with click: a click inside one of its cut-outs = Next
+function onClick(e) {
+  if (!T) return;                // Done / Skip has just closed the tour
+  const st = STEPS[T.i];
+  if (!st.click || e.target.closest(".tour-bub")) return;
+  if (T.cur.some((h) => e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h)) go(T.i + 1);
+}
+
+// Home and articles: from the first step; Explore, Sky sphere and Analytics: straight to the tool steps.
 export function start() {
   if (T) return;
-  const saved = snapshot();
-  T = { i: 0, seq: 0, cur: [], bx: -1, by: -1, saved, pinned: false, el: build(), raf: 0 };
+  const saved = snapshot(), first = TOOLS.includes(viewOf()) ? 1 : 0;
+  T = { i: 0, seq: 0, then: false, cur: [], p: null, armed: 0, still: 0, sig: "", saved, pinned: false, el: build(), raf: 0 };
+  $("tour-bub").classList.add("wait");          // hidden until its first place is known
   document.body.classList.add("touring");
   addEventListener("keydown", onKey, true);
+  addEventListener("resize", onResize);
   if (!S.q) {                // an empty field: open Barnard's Star, as the name search does
     const t = PRESETS[0];
     explore.search(t.q, { det: t.det, fov: t.fov, mode: "frames", band: 0, i: 0, ea: 0, eb: -1 });
     T.saved.mode = "frames";
   }
+  T.el.addEventListener("click", onClick);
   draw();
-  go(0);
+  go(first);
 }
 
 export function stop() {
   if (!T) return;
   cancelAnimationFrame(T.raf);
   removeEventListener("keydown", onKey, true);
+  removeEventListener("resize", onResize);
   restore();
   T.el.remove();
   document.body.classList.remove("touring");

@@ -17,23 +17,14 @@ document.addEventListener("focusin",function(e){var t=e.target.closest&&e.target
 ["mouseout","focusout"].forEach(function(n){document.addEventListener(n,function(e){if(e.target.closest&&e.target.closest(".tip"))tb.style.display="none"})});
 addEventListener("scroll",function(){tb.style.display="none"},true);
 
-var S=[
-{v:"home",t:"Hi, I’m Platy! I’ll show you around. Don’t worry, I only punch bad data. ORA!"},
-{v:"home",s:".tiles",t:"Pick a way in. Explore the sky is the easiest start."},
-{v:"explore",s:".search",t:"Type a sky address here, or press Random patch for a surprise."},
-{v:"explore",s:"#stage",t:"This is your sky photo. Hover a dot for a quick look. Click it to check if it’s a known object."},
-{v:"explore",s:".ctrl",t:"Press play to watch the photos like a short film. Look for a dot that jumps."},
-{v:"explore",s:"#mode",t:"Switch to Diff to see only what changed. White is new, black is gone."},
-{v:"sphere",s:".skywrap",t:"No coordinates? Drag to spin the sky, then press Open this field."},
-{v:"analytics",s:"#v-analytics .panel",t:"Here are the counts for your area: still, moving, known and unknown objects."}
-];
-var H={article:"Click the highlighted links in the text to open the tools.",explore:"Tip: Diff mode shows only what changed between two visits.",sphere:"Drag the sky to look around. Click a ring to open that object.","sphere-classic":"Drag the sky to look around. Click a ring to jump to a target.",analytics:"These numbers describe the field you opened in Explore."};
-var G=["Hi! What’s on the map today?","Hello! Which coordinates are we exploring today?","Welcome back! Ready to catch something that moves?","Hey! Shall we compare some infrared photos?","ORA! Let’s find something new in the sky.","Good to see you! Pick a spot and press play."];
-var step=-1,seen=false,spot=null,tm,pos=null;
+/* views with their own name in body[data-v] (for Platy's position); anything else is home */
+var VIEWS=["explore","sphere","sphere-classic","analytics"];
+var G=["Hi! What’s on the map today?","Hello! Which coordinates are we exploring today?","Welcome back! Ready to catch something that moves?","Hey! Shall we compare some infrared photos?","Let’s find something new in the sky.","Good to see you! Pick a spot and press play."];
+var seen=false,tm,pos=null;
 try{seen=localStorage.getItem("platy-tour")==="1";pos=JSON.parse(localStorage.getItem("platy-pos")||"null")}catch(e){}
-function view(){var h=location.hash.slice(1);return h.indexOf("a-")===0?"article":H[h]?h:"home"}
+function view(){var h=location.hash.slice(1);return h.indexOf("a-")===0?"article":VIEWS.indexOf(h)>=0?h:"home"}
 function mark(){document.body.dataset.v=view()}
-function clr(){clearTimeout(tm);if(spot){spot.classList.remove("spot");spot=null}}
+function clr(){clearTimeout(tm)}
 function fit(){b.style.transform="";if(b.hidden)return;var r=b.getBoundingClientRect(),dx=0;if(r.right>innerWidth-8)dx=innerWidth-8-r.right;if(r.left+dx<8)dx=8-r.left;b.style.transform="translateX("+dx+"px)"}
 function side(){var r=m.getBoundingClientRect();m.classList.toggle("dn",r.top+36<innerHeight/2);m.classList.toggle("r",r.left+36>innerWidth/2);fit()}
 function place(l,t){l=Math.max(8,Math.min(l,innerWidth-80));t=Math.max(8,Math.min(t,innerHeight-80));m.classList.add("moved");m.style.cssText="left:"+l+"px;top:"+t+"px;bottom:auto";side()}
@@ -45,21 +36,19 @@ mb.onpointermove=function(e){if(!dr)return;if(!mv&&Math.hypot(e.clientX-dr.x,e.c
 mb.onpointerup=mb.onpointercancel=function(){if(dr&&mv)save();dr=null;m.classList.remove("drag");setTimeout(function(){mv=0},0)};
 mb.onkeydown=function(e){var k={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(!k)return;e.preventDefault();var r=m.getBoundingClientRect();place(r.left+k[0],r.top+k[1]);save()};
 addEventListener("resize",apply);
-function hide(){clr();b.hidden=true;step=-1}
+function hide(){clr();b.hidden=true}
 function btn(c,l,f){var x=document.createElement("button");x.className=c;x.textContent=l;x.onclick=f;ac.appendChild(x)}
 function say(t){tx.textContent=t;ac.innerHTML="";b.hidden=false;side();m.classList.add("talk");setTimeout(function(){m.classList.remove("talk")},600)}
-function finish(){try{localStorage.setItem("platy-tour","1")}catch(e){}seen=true;hide()}
-function show(i){clr();step=i;var s=S[i];if(view()!==s.v)location.hash=s.v;mark();
-  say(s.t);var d=document.createElement("div");d.className="dots";S.forEach(function(_,k){d.appendChild(document.createElement("i")).className=k===i?"on":""});ac.appendChild(d);
-  if(i<S.length-1){btn("ghost","Skip",finish);btn("cta","Next",function(){show(i+1)})}else btn("cta","Done",finish);fit();
-  setTimeout(function(){if(step!==i||!s.s)return;var el=document.querySelector(s.s);if(!el)return;el.classList.add("spot");spot=el;
-    el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},120)}
-function hint(t,auto){clr();step=-1;say(t);btn("cta","Show me around",function(){show(0)});btn("ghost","Got it",hide);fit();if(auto)tm=setTimeout(hide,10000)}
-mb.onclick=function(){if(mv)return;if(view()==="explore"&&window.__tour){hide();window.__tour();return}/* Explore: the guided tour (tour.js) */if(!b.hidden){hide();return}hint(H[view()]||"Need a hand? I can show you around.")};
-$("binfo").onclick=function(){show(0)};$("hcont").onclick=function(){$("d-cont").showModal()};
+/* the site tour lives in tour.js (window.__tour); Platy only asks */
+function tour(){hide();if(window.__tour)window.__tour()}
+function asked(){try{localStorage.setItem("platy-tour","1")}catch(e){}seen=true}
+function ask(t,no){clr();say(t);btn("cta","Yes",tour);btn("ghost",no,hide);fit()}
+mb.onclick=function(){if(mv)return;if(!b.hidden){hide();return}ask("Hi! Want a quick tour of the site?","Not now")};
+$("binfo").onclick=tour;$("hcont").onclick=function(){$("d-cont").showModal()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!b.hidden&&!document.querySelector("dialog[open]"))hide()});
-addEventListener("hashchange",function(){mark();var v=view();if(step>=0)return;if(!b.hidden)hide()});
+addEventListener("hashchange",function(){mark();if(!b.hidden)hide()});
 mark();apply();
 function greet(){var l=-1,i;try{l=+localStorage.getItem("platy-g")}catch(e){}do{i=Math.floor(Math.random()*G.length)}while(i===l);try{localStorage.setItem("platy-g",i)}catch(e){}clr();say(G[i]);tm=setTimeout(hide,7000)}
-setTimeout(function(){if(!b.hidden)return;if(!seen&&view()==="home")show(0);else greet()},900);
+/* first visit: a greeting and the tour question, once; later visits: a greeting only */
+setTimeout(function(){if(!b.hidden)return;if(seen)greet();else{asked();ask("Hi, I’m Platy, your guide here! Want a quick tour of the site?","Not now")}},900);
 })();

@@ -17,6 +17,9 @@ function route() {
   } else if (window.__art && h.startsWith("a-") && window.__art(h)) h = "article";
   else if (!V.includes(h) || h === "article" || h === "object") h = "home";
   V.forEach((v) => { $("v-" + v).hidden = v !== h; });
+  // page name for the CSS (header hidden on Home) right away: platy.js sets it again on hashchange, one task
+  // later, and a frame painted in between showed the new page under the old header (the logo jumped)
+  document.body.dataset.v = h === "object" ? "home" : h;
   [].forEach.call(document.querySelectorAll("nav button"), (b) => b.setAttribute("aria-current", b.dataset.v === h));
   $("back").hidden = h === "home";
   if (h === "sphere") sphere.resize();

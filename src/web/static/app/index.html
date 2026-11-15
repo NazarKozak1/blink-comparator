@@ -79,8 +79,10 @@ input[type=range]{width:100%;accent-color:var(--a1)}
 .seg button[aria-pressed=true]{background:var(--a1);color:#10121F;font-weight:600}
 label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 select{width:100%;background:var(--glass);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px}
-.sw{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
-.sw input{accent-color:var(--a1);width:18px;height:18px}
+/* checkbox row: box left, label right, label wraps */
+.sw{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:14px;line-height:1.35}
+.sw input{accent-color:var(--a1);width:18px;height:18px;flex:none;margin:0}
+.sw label{flex:1 1 auto;min-width:0;cursor:pointer}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-weight:500}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13px}
@@ -122,6 +124,7 @@ html,body{overflow-x:hidden}
 body{overflow-wrap:anywhere}
 select{min-width:0}
 .dlg{display:flex;gap:14px;align-items:flex-start}.dlg h2{margin-top:0}
+.mail{margin:0 0 14px}.mail a{color:var(--a2);font-size:15px;text-underline-offset:3px}.mail a:hover{color:var(--tx)}
 .dp{flex:none;width:84px;height:84px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 @media(max-width:420px){.dlg{flex-direction:column}}
 #tipbox{position:fixed;z-index:1000;display:none;max-width:min(260px,calc(100vw - 16px));background:#07102a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4;pointer-events:none}
@@ -151,20 +154,20 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
 .tour-dim{position:absolute;inset:0;width:100%;height:100%}
 .tour-shade{fill:rgba(2,4,12,.74)}
 .tour-ring{fill:none;stroke:var(--a2);stroke-width:2;filter:drop-shadow(0 0 10px rgba(98,208,255,.55))}
-.tour-bub{position:absolute;left:0;top:0;width:min(460px,calc(100vw - 16px));display:flex;gap:14px;align-items:flex-start;background:#07102a;border:1px solid var(--a2);border-radius:18px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:transform .35s ease,opacity .25s}
+.tour-bub{position:absolute;left:0;top:0;width:min(420px,calc(100vw - 16px));display:flex;gap:14px;align-items:flex-start;background:#07102a;border:1px solid var(--a2);border-radius:18px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:transform .35s ease,opacity .25s}
 .tour-bub.swap{opacity:0;transition:transform .35s ease}
-.tour-av{flex:none;width:64px;height:64px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.tour-bub.wait{opacity:0;transition:none}
+.tour-av{flex:none;width:52px;height:52px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .tour-body{min-width:0;flex:1}
-.tour-bub h3{margin:0 0 6px;font-size:23px;font-weight:600;color:var(--a2);line-height:1.25}
-.tour-bub p{margin:0 0 14px;font-size:19px;line-height:1.45}
+.tour-bub h3{margin:0 0 4px;font-size:16px;font-weight:600;color:var(--a2);line-height:1.25}
+.tour-bub p{margin:0 0 12px;font-size:15px;line-height:1.5}
 .tour-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tour-n{margin-right:auto;color:var(--mut);font-size:16px}
-.tour-act button{font-size:16px;padding:8px 16px}
+.tour-n{margin-right:auto;color:var(--mut);font-size:13px}
+.tour-act button{font-size:14px;padding:7px 14px}
 .tour-act button:disabled{opacity:.35;cursor:default}
 .touring .mbub{display:none}
-@media(max-width:600px){.tour-bub{padding:12px 14px;gap:10px}.tour-av{width:44px;height:44px}.tour-bub h3{font-size:20px}.tour-bub p{font-size:17px;margin-bottom:10px}.tour-act{gap:6px}.tour-n{font-size:14px}.tour-act button{font-size:14px;padding:6px 10px}}
+@media(max-width:600px){.tour-bub{padding:12px 14px;gap:10px}.tour-av{width:40px;height:40px}.tour-bub p{margin-bottom:10px}.tour-act{gap:6px}.tour-act button{padding:6px 10px}}
 @media(prefers-reduced-motion:reduce){.tour-bub,.tour-bub.swap{transition:none}}
-.spot{outline:2px dashed var(--a2);outline-offset:6px;border-radius:12px;box-shadow:0 0 0 8px rgba(98,208,255,.12)}
 @media(prefers-reduced-motion:reduce){.mbtn svg,.eye,.mas.talk .mbtn svg{animation:none}}
 .mini{display:block;width:100%;height:68px;margin-bottom:12px;background:rgba(2,6,20,.75);border:1px solid var(--line);border-radius:10px}
 .mini .ln{stroke:rgba(110,160,255,.4);fill:none;stroke-width:1}.mini .st{fill:#cfe0ff}.mini .mv{fill:var(--hot);animation:jump 3.2s steps(4) infinite}
@@ -298,6 +301,44 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
 .bars .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--a1),var(--a2))}
 .bars .bn{text-align:right;color:var(--mut)}
 .big{font-size:30px;font-weight:300;line-height:1.1;margin:0 0 6px}
+/* Area analytics: themed cards (data / objects / epochs), big numbers, type badges, epoch scale */
+.th{--th:var(--a2);border-left:3px solid var(--th);background:linear-gradient(100deg,color-mix(in srgb,var(--th) 9%,transparent),transparent 45%),var(--glass)}
+.th-data{--th:var(--a2)}.th-obj{--th:var(--ok)}.th-ep{--th:var(--vio)}
+.th>h2{color:color-mix(in srgb,var(--th) 45%,var(--tx))}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:0 0 18px}
+.stat{--c:var(--a2);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.stat b{display:block;font-size:32px;font-weight:400;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.stat b.sm{font-size:20px;line-height:1.6}
+.stat span{display:block;font-size:12px;color:var(--tx);opacity:.8}
+@media(max-width:600px){.stat.c-ts,.stat.c-kn{grid-column:1/-1}}
+.stat.c-ph{--c:var(--a2)}.stat.c-vi{--c:#A994FF}.stat.c-kn{--c:var(--ok)}.stat.c-ts{--c:var(--warm)}
+.big.kn{font-size:44px;font-weight:400;color:var(--ok);margin:0 0 2px}
+.split{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:10px 0 8px;background:rgba(255,255,255,.06)}
+.split i{display:block;height:100%}
+.legend{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:13px}
+.legend li{display:flex;align-items:center;gap:8px}.legend li b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.lg-sw{width:10px;height:10px;border-radius:3px;flex:none}
+/* object type colours: star, young, variable, gas and dust, galaxy, Gaia source, other */
+.tg{--c:var(--mut);display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;border-radius:999px;padding:1px 9px;font-size:12px;line-height:1.5;color:color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.tg-star{--c:var(--a2)}.tg-young{--c:var(--hot)}.tg-var{--c:var(--warm)}.tg-gas{--c:var(--ok)}.tg-gal{--c:#A994FF}.tg-gaia{--c:#7FA6FF}.tg-src{--c:#B7C3E6}
+.bars .tb .bl{display:flex;min-width:0}
+.bars .bt i.tg-star,.bars .bt i.tg-young,.bars .bt i.tg-var,.bars .bt i.tg-gas,.bars .bt i.tg-gal,.bars .bt i.tg-gaia,.bars .bt i.tg-src,.bars .bt i.tg{background:var(--c);border:0;padding:0;border-radius:999px}
+.bars .bn{color:var(--tx)}
+.otbl td .tg{white-space:normal;text-align:left}
+/* epoch scale */
+.escale{position:relative;height:30px;margin:6px 0 4px;border-radius:8px;background:rgba(255,255,255,.05)}
+.escale i{position:absolute;top:5px;bottom:5px;min-width:8px;border-radius:5px;background:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent)}
+.escale em{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(140,156,200,.4)}
+.eaxis{position:relative;height:16px;font-size:11px;color:var(--mut);margin-bottom:12px}
+.eaxis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.eaxis span:first-child{transform:none}.eaxis span:last-child{transform:translateX(-100%)}
+.elist{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
+.elist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.elist .en{font-weight:600;color:var(--c)}
+.elist .ed{color:var(--tx);opacity:.85;overflow-wrap:normal}
+.elist .ef{font-variant-numeric:tabular-nums}
+.elist .eb{grid-column:1/-1;height:4px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.elist .eb i{display:block;height:100%;background:var(--c);border-radius:999px}
 .otbl{max-height:520px;overflow:auto}
 .otbl th{position:sticky;top:0;background:#07102a;text-align:left;font-weight:500;color:var(--mut);padding:6px 8px;white-space:nowrap}
 .otbl th button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
@@ -411,11 +452,11 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
           <div id="band-adv"></div>
           <label class="f">Background<span class="tip r" tabindex="0" role="note" data-t="Original: the photo as recorded. Background removed: the smooth glow of the sky behind the stars is subtracted, which makes different visits easier to compare. Stacks, Blink and Diff always have it removed.">i</span></label><div class="seg sm" id="bgseg"><button data-v="raw" aria-pressed="false">Original</button><button data-v="removed" aria-pressed="true">Background removed</button></div>
           <label class="f" for="bgm">Background method<span class="tip r" tabindex="0" role="note" data-t="Zodiacal light is a faint glow of sunlight scattered by dust between the planets. It lies behind every infrared photo and changes with the season. Sky median (fast) subtracts the typical brightness of each photo. NASA zodiacal model (slower) subtracts the telescope team’s model of that glow; the first picture takes a few extra seconds.">i</span></label><select id="bgm"><option value="median">Sky median (fast)</option><option value="zodi">NASA zodiacal model (slower)</option></select>
-          <div class="sw"><label for="crop">Show cropped frames<span class="tip r" tabindex="0" role="note" data-t="Also show photos where your square sticks out over the edge of the picture. Part of the image will be empty.">i</span></label><input type="checkbox" id="crop"></div>
-          <div class="sw"><label for="same">Same contrast<span class="tip r" tabindex="0" role="note" data-t="Keeps black and white levels fixed across photos, so a change in brightness is real and not an automatic adjustment. Blink always uses it.">i</span></label><input type="checkbox" id="same"></div>
-          <div class="sw"><label for="holes">Show holes<span class="tip r" tabindex="0" role="note" data-t="Pixels with no data, such as overexposed star centres or bad pixels, are shown in dark red instead of being filled in.">i</span></label><input type="checkbox" id="holes"></div>
+          <div class="sw"><input type="checkbox" id="crop"><label for="crop">Show cropped frames<span class="tip r" tabindex="0" role="note" data-t="Also show photos where your square sticks out over the edge of the picture. Part of the image will be empty.">i</span></label></div>
+          <div class="sw"><input type="checkbox" id="same"><label for="same">Same contrast<span class="tip r" tabindex="0" role="note" data-t="Keeps black and white levels fixed across photos, so a change in brightness is real and not an automatic adjustment. Blink always uses it.">i</span></label></div>
+          <div class="sw"><input type="checkbox" id="holes"><label for="holes">Show holes<span class="tip r" tabindex="0" role="note" data-t="Pixels with no data, such as overexposed star centres or bad pixels, are shown in dark red instead of being filled in.">i</span></label></div>
           <label class="f" for="method">Stack method<span class="tip r" tabindex="0" role="note" data-t="How photos are added together. minmax drops the brightest and darkest value at each pixel, which removes cosmic-ray flashes. sigma drops anything far from the rest. mean simply averages.">i</span></label><select id="method"><option value="minmax">minmax: drop brightest and darkest</option><option value="sigma">sigma: drop outliers</option><option value="mean">mean: plain average</option></select>
-          <div class="sw"><label for="cmpm">Compare with a second method<span class="tip r" tabindex="0" role="note" data-t="Shows the same stack made with another method side by side, with the same contrast.">i</span></label><input type="checkbox" id="cmpm"></div>
+          <div class="sw"><input type="checkbox" id="cmpm"><label for="cmpm">Compare with a second method<span class="tip r" tabindex="0" role="note" data-t="Shows the same stack made with another method side by side, with the same contrast.">i</span></label></div>
           <select id="method2" aria-label="Second method" disabled><option value="minmax">minmax: drop brightest and darkest</option><option value="sigma" selected>sigma: drop outliers</option><option value="mean">mean: plain average</option></select>
           <label class="f" for="win">Stack window<span class="tip r" tabindex="0" role="note" data-t="Which photos go into one stack: one visit (epoch), one day, or your own date range. Dates are in UTC.">i</span></label><select id="win"><option value="epoch">One visit (epoch)</option><option value="day">One day (UTC)</option><option value="custom">Custom dates (UTC)</option></select>
           <div class="daterow" id="custom" hidden><input type="datetime-local" id="c-start" aria-label="Start, UTC"><input type="datetime-local" id="c-end" aria-label="End, UTC"></div>
@@ -445,13 +486,13 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
 
 <section id="v-analytics" class="wrap" hidden>
   <div><h2 style="font-size:22px;margin:0" class="hand" id="an-t">Analytics</h2><p class="note" id="an-s"></p></div>
-  <div class="panel"><h2>Whole area at a glance<span class="tip" tabindex="0" role="note" data-t="A summary of the patch of sky you opened in Explore.">i</span></h2><p id="ov-h" style="margin:0 0 14px"></p><div class="kv" id="ov"></div></div>
+  <div class="panel th th-data"><h2>Whole area at a glance<span class="tip" tabindex="0" role="note" data-t="A summary of the patch of sky you opened in Explore.">i</span></h2><p id="ov-h" style="margin:0 0 14px"></p><div class="stats" id="an-stats"></div><div class="kv" id="ov"></div></div>
   <div class="cards">
-    <div class="panel"><h2>What is in this field<span class="tip" tabindex="0" role="note" data-t="Known objects of this patch by type, from the SIMBAD and Gaia DR3 catalogs. Gaia source: a star or galaxy measured by Gaia that has no SIMBAD entry.">i</span></h2><div id="an-types"><p class="note">Open a field in Explore first.</p></div></div>
-    <div class="panel"><h2>Known objects<span class="tip" tabindex="0" role="note" data-t="Objects of this patch listed in star catalogs. Unknown objects would be sources seen in the SPHEREx picture with no catalog match; finding them needs source detection on the image, which is not built yet.">i</span></h2><div id="an-known"><p class="note">Open a field in Explore first.</p></div></div>
-    <div class="panel"><h2>Epoch coverage<span class="tip" tabindex="0" role="note" data-t="When the telescope photographed this spot.">i</span></h2><dl class="mono" id="cov"></dl></div>
+    <div class="panel th th-obj"><h2>What is in this field<span class="tip" tabindex="0" role="note" data-t="Known objects of this patch by type, from the SIMBAD and Gaia DR3 catalogs. Gaia source: a star or galaxy measured by Gaia that has no SIMBAD entry.">i</span></h2><div id="an-types"><p class="note">Open a field in Explore first.</p></div></div>
+    <div class="panel th th-obj"><h2>Known objects<span class="tip" tabindex="0" role="note" data-t="Objects of this patch listed in star catalogs. Unknown objects would be sources seen in the SPHEREx picture with no catalog match; finding them needs source detection on the image, which is not built yet.">i</span></h2><div id="an-known"><p class="note">Open a field in Explore first.</p></div></div>
+    <div class="panel th th-ep"><h2>Epoch coverage<span class="tip" tabindex="0" role="note" data-t="When the telescope photographed this spot. Each coloured block on the scale is one visit; its length is how long the visit lasted.">i</span></h2><div id="cov"></div></div>
   </div>
-  <div class="panel"><h2>Objects in this field<span class="tip" tabindex="0" role="note" data-t="Every known object of the patch. Click a column title to sort, click a row to pin it in Explore.">i</span></h2><div id="an-list"><p class="note">Open a field in Explore first.</p></div></div>
+  <div class="panel th th-obj"><h2>Objects in this field<span class="tip" tabindex="0" role="note" data-t="Every known object of the patch. Click a column title to sort, click a row to pin it in Explore.">i</span></h2><div id="an-list"><p class="note">Open a field in Explore first.</p></div></div>
   <div class="panel"><h2>Moving candidates<span class="badge soon">Coming soon</span><span class="tip" tabindex="0" role="note" data-t="Objects that shifted between visits, with their speed and signal. Each will get its own page.">i</span></h2><p class="soonp">A list of all objects in the field, each with its own page, is planned.</p></div>
   <div class="cards">
     <div class="panel"><h2>Brightness over time<span class="badge soon">Coming soon</span><span class="tip" tabindex="0" role="note" data-t="Will show if a selected object got brighter or dimmer across the photos.">i</span></h2><p class="soonp">Light curves will appear here.</p></div>
@@ -467,13 +508,14 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
 <dialog id="d-info"><div class="dlg"><svg class="dp" viewBox="0 0 120 120" shape-rendering="crispEdges" aria-hidden="true"></svg><div><h2 class="hand" style="font-size:24px">How Star Platinum works</h2><p class="note" style="font-size:14px">The SPHEREx telescope photographs the whole sky in infrared every six months. We line up its photos of one spot so you can see what changed. Things that stay put are stars and galaxies. Things that shift are the interesting ones.</p></div></div>
   <ol><li><b>Pick a place.</b> Type coordinates, spin the sky sphere, or press Random patch.</li><li><b>Press play.</b> Watch for a dot that jumps.</li><li><b>Try Diff.</b> White is new, black is gone.</li><li><b>Hover</b> a point for a quick look. <b>Click</b> to check if it is a known object.</li><li><b>Open Analytics</b> for counts, candidates and spectra.</li></ol>
   <button class="ghost" onclick="this.closest('dialog').close()">Close</button></dialog>
-<dialog id="d-cont"><div class="dlg"><svg class="dp" viewBox="0 0 120 120" shape-rendering="crispEdges" aria-hidden="true"></svg><div><h2 class="hand" style="font-size:24px">Contact and support</h2><p class="note" style="font-size:14px">Hi, I’m Platy. Support is still in development, so there is no contact form yet. Until then, press me anywhere on the site for a hint.</p></div></div>
+<dialog id="d-cont"><div class="dlg"><svg class="dp" viewBox="0 0 120 120" shape-rendering="crispEdges" aria-hidden="true"></svg><div><h2 class="hand" style="font-size:24px">Contact and support</h2><p class="note" style="font-size:14px">Hi, I’m Platy. Support is still in development, so there is no contact form yet. Write to us by email, or press me anywhere on the site for a tour.</p>
+    <p class="mail"><a href="mailto:comparatorblink@gmail.com">comparatorblink@gmail.com</a></p></div></div>
   <button class="ghost" onclick="this.closest('dialog').close()">Close</button></dialog>
 <div class="toast" id="toast"></div>
 <div id="tipbox" role="tooltip"></div>
 <div class="mas" id="mas">
   <div class="mbub" id="mbub" role="status" aria-live="polite" hidden><div id="mtx"></div><div class="mac" id="mac"></div></div>
-  <button class="mbtn" id="mbtn" aria-label="Platy, your guide. Click for a hint, drag or use arrow keys to move">
+  <button class="mbtn" id="mbtn" aria-label="Platy, your guide. Click for a tour, drag or use arrow keys to move">
     <svg viewBox="0 0 120 120" shape-rendering="crispEdges" aria-hidden="true">
       <polygon points="60,10 73,43 109,46 82,69 90,104 60,85 30,105 38,69 11,46 47,43" fill="#5B3FD0" stroke="#0A0A1A" stroke-width="4"/>
       <polygon points="60,85 90,104 82,69 70,76" fill="#3A2A9A"/>

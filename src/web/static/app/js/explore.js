@@ -625,6 +625,18 @@ export function init() {
   showState("Type a name (e.g. Barnard’s Star) or coordinates, or press ✦ Random patch.");
 }
 
+// No field open, as at the start (the guided tour opens Barnard's Star itself and closes it again)
+export function clear() {
+  stop(); api.cancelBackground(); SP.close();
+  S.q = ""; S.i = 0;
+  D.info = null; D.all = []; D.frames = []; D.epochs = []; D.wins = []; D.seq++; D.view = null;
+  D.limits = { frames: null, stacks: null }; D.pin = null; D.mark = null;
+  controls(); caption(); TL.draw(); blank($("cv")); pinPanel(); ring2(); markDot();
+  showState("Type a name (e.g. Barnard’s Star) or coordinates, or press ✦ Random patch.");
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* file:// */ }
+  listeners.forEach((f) => f());
+}
+
 // ---------- layout: the picture fits the window height (two columns, from 900 px) ----------
 const STAGE_MIN = 360;
 export function fitStage() {
