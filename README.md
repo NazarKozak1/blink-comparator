@@ -219,7 +219,7 @@ No API keys are needed: S3, SIMBAD and the Gaia archive are queried anonymously.
 
 ## Team
 
-- **Henry**: team captain, scientific guidance
+- **Anna Hurska**: team captain, scientific guidance
 - **Nazar Kozak**: data engineering, backend, deployment
 - **Vira Pisotska**: UI/UX design, BI analytics
 
@@ -242,8 +242,10 @@ No API keys are needed: S3, SIMBAD and the Gaia archive are queried anonymously.
 
 ## Use of AI
 
-TODO: to be written by the team before submission.
+- Claude Code (Anthropic) was used as a pair programmer: it implemented most of the application code,
+  tests and documentation from the team's specifications, under review.
+- Claude (chat) was used for consultation on astronomy concepts, architecture, deployment and code review.
 
 ## License
 
-TODO: license
+Code: MIT (see LICENSE). Third-party data keeps its own licenses — see Data and credits.
