@@ -3,6 +3,7 @@ import * as analytics from "./analytics.js";
 import * as explore from "./explore.js";
 import * as sphere from "./sphere.js";
 import * as sphereClassic from "./sphere_classic.js";
+import "./tour.js";                 // guided tour of Explore (window.__tour, started from Platy)
 import { readUrl, S, writeUrl } from "./state.js";
 import { $ } from "./util.js";
 

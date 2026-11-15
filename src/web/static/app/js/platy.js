@@ -55,7 +55,7 @@ function show(i){clr();step=i;var s=S[i];if(view()!==s.v)location.hash=s.v;mark(
   setTimeout(function(){if(step!==i||!s.s)return;var el=document.querySelector(s.s);if(!el)return;el.classList.add("spot");spot=el;
     el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},120)}
 function hint(t,auto){clr();step=-1;say(t);btn("cta","Show me around",function(){show(0)});btn("ghost","Got it",hide);fit();if(auto)tm=setTimeout(hide,10000)}
-mb.onclick=function(){if(mv)return;if(!b.hidden){hide();return}hint(H[view()]||"Need a hand? I can show you around.")};
+mb.onclick=function(){if(mv)return;if(view()==="explore"&&window.__tour){hide();window.__tour();return}/* Explore: the guided tour (tour.js) */if(!b.hidden){hide();return}hint(H[view()]||"Need a hand? I can show you around.")};
 $("binfo").onclick=function(){show(0)};$("hcont").onclick=function(){$("d-cont").showModal()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!b.hidden&&!document.querySelector("dialog[open]"))hide()});
 addEventListener("hashchange",function(){mark();var v=view();if(step>=0)return;if(!b.hidden)hide()});

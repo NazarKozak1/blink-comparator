@@ -538,6 +538,12 @@ function newPin(p, tool) {
   CAT.retryGaia();                      // Gaia failed for this field: one more try, on the first click
 }
 
+// Put back a pin saved earlier (the guided tour restores the page); null removes it
+export function setPin(p) {
+  D.pin = p || null; D.mark = null;
+  pinPanel(); ring2(); markDot();
+}
+
 // Pin a sky position of the open field (from the Analytics table)
 export function pinSky(ra, dec) {
   if (!D.info) return;

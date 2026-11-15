@@ -147,6 +147,23 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
 @keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
 @keyframes hop{30%{transform:translateY(-14px) rotate(8deg)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.tour{position:fixed;inset:0;z-index:80}
+.tour-dim{position:absolute;inset:0;width:100%;height:100%}
+.tour-shade{fill:rgba(2,4,12,.74)}
+.tour-ring{fill:none;stroke:var(--a2);stroke-width:2;filter:drop-shadow(0 0 10px rgba(98,208,255,.55))}
+.tour-bub{position:absolute;left:0;top:0;width:min(460px,calc(100vw - 16px));display:flex;gap:14px;align-items:flex-start;background:#07102a;border:1px solid var(--a2);border-radius:18px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.6);transition:transform .35s ease,opacity .25s}
+.tour-bub.swap{opacity:0;transition:transform .35s ease}
+.tour-av{flex:none;width:64px;height:64px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.tour-body{min-width:0;flex:1}
+.tour-bub h3{margin:0 0 6px;font-size:23px;font-weight:600;color:var(--a2);line-height:1.25}
+.tour-bub p{margin:0 0 14px;font-size:19px;line-height:1.45}
+.tour-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tour-n{margin-right:auto;color:var(--mut);font-size:16px}
+.tour-act button{font-size:16px;padding:8px 16px}
+.tour-act button:disabled{opacity:.35;cursor:default}
+.touring .mbub{display:none}
+@media(max-width:600px){.tour-bub{padding:12px 14px;gap:10px}.tour-av{width:44px;height:44px}.tour-bub h3{font-size:20px}.tour-bub p{font-size:17px;margin-bottom:10px}.tour-act{gap:6px}.tour-n{font-size:14px}.tour-act button{font-size:14px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){.tour-bub,.tour-bub.swap{transition:none}}
 .spot{outline:2px dashed var(--a2);outline-offset:6px;border-radius:12px;box-shadow:0 0 0 8px rgba(98,208,255,.12)}
 @media(prefers-reduced-motion:reduce){.mbtn svg,.eye,.mas.talk .mbtn svg{animation:none}}
 .mini{display:block;width:100%;height:68px;margin-bottom:12px;background:rgba(2,6,20,.75);border:1px solid var(--line);border-radius:10px}
@@ -386,7 +403,7 @@ body[data-v=sphere] .mas:not(.moved),body[data-v=sphere-classic] .mas:not(.moved
         <label class="f" for="det">Detector<span class="tip r" tabindex="0" role="note" data-t="One of six cameras on SPHEREx; each sees its own range of infrared colours. D6 is best for very cold objects.">i</span></label><select id="det"></select>
         <label class="f" for="fov">Field size: <span class="mono" id="fovv"></span><span class="tip r" tabindex="0" role="note" data-t="How big a square of sky to show. 1′ is tiny, 30′ is about one full Moon. Above 10′ the edges of the image are seen in neighbouring colour bands.">i</span></label><input id="fov" type="range" min="1" max="30" value="6">
         <div id="band-top"><div id="bandbox"><label class="f">Colour band<span class="tip r" id="band-tip" tabindex="0" role="note" data-t="Each photo sees this spot in one narrow infrared colour. Pick one to see only those photos.">i</span></label><div id="cb"></div></div></div>
-        <label class="f">Contrast<span class="tip r" tabindex="0" role="note" data-list="Faint :: brings out faint stars; very bright ones turn white. ;; Normal :: balanced. ;; Bright :: keeps detail inside bright stars and nebulae." data-foot="Works with Same contrast. Diff has its own fixed scale.">i</span></label><div class="seg sm" id="stretch"><button data-v="faint" aria-pressed="false">Faint</button><button data-v="normal" aria-pressed="true">Normal</button><button data-v="bright" aria-pressed="false">Bright</button></div>
+        <label class="f" id="stretch-l">Contrast<span class="tip r" tabindex="0" role="note" data-list="Faint :: brings out faint stars; very bright ones turn white. ;; Normal :: balanced. ;; Bright :: keeps detail inside bright stars and nebulae." data-foot="Works with Same contrast. Diff has its own fixed scale.">i</span></label><div class="seg sm" id="stretch"><button data-v="faint" aria-pressed="false">Faint</button><button data-v="normal" aria-pressed="true">Normal</button><button data-v="bright" aria-pressed="false">Bright</button></div>
         <div id="cmp" hidden><label class="f" for="ea">Compare epochs<span class="tip r" tabindex="0" role="note" data-t="An epoch is one visit of the telescope to this spot, about every 6 months. Pick two to compare.">i</span></label><div style="display:flex;gap:8px"><select id="ea" aria-label="First epoch"></select><select id="eb" aria-label="Second epoch"></select></div></div>
         <label class="f">Tools<span class="tip r" tabindex="0" role="note" data-t="Measure the spectrum of a star or an area: switch on, then click a star or drag a circle over a nebula.">i</span></label>
         <div class="tools"><button class="ghost tool" id="t-spec" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17h16" /><path d="M3 14l3-5 3 3 3-8 3 6 2-2" /></svg>Spectrum</button></div>
