@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Frontend is excluded from GitHub language stats
+src/web/static/** linguist-vendored
