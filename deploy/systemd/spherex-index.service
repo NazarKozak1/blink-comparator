@@ -1,0 +1,16 @@
+# Incremental update of the SPHEREx frame index (S3 headers -> Postgres).
+# User unit: started by spherex-index.timer, see deploy/systemd/README.md.
+[Unit]
+Description=SPHEREx frame index update
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Same checkout the deploy workflow uses (~/blink-comparator); %h is the user's home.
+WorkingDirectory=%h/blink-comparator/deploy
+# One-off container from the app image: same code and SPHEREX_DSN as the site.
+# Scope = what the index holds; files outside it are neither refreshed nor swept.
+ExecStart=/usr/bin/docker compose run --rm app python -m src.utils.index.pipeline --release qr3 qr2 --detectors 1 2 3 4 5 6
+# Safety net for a hung run; a normal incremental run is far shorter.
+TimeoutStartSec=12h

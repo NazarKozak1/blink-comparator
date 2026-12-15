@@ -4,6 +4,8 @@ from pathlib import Path
 import psycopg
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+# Session-level advisory lock id shared by all index runs; any fixed bigint works.
+RUN_LOCK_ID = 7_310_455_211
 
 FRAME_COLUMNS = (
     "path", "etag", "release", "week", "processing", "is_retry",
@@ -48,6 +50,12 @@ UPDATE spherex_frames
 
 def connect(dsn: str) -> psycopg.Connection:
     return psycopg.connect(dsn, autocommit=True)
+
+
+def try_lock_run(conn: psycopg.Connection) -> bool:
+    """Takes the run lock without waiting. Postgres releases it when the connection closes,
+    so a killed run never leaves a stale lock."""
+    return conn.execute("SELECT pg_try_advisory_lock(%s)", (RUN_LOCK_ID,)).fetchone()[0]
 
 
 def ensure_schema(conn: psycopg.Connection) -> None:
