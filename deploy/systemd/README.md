@@ -1,6 +1,6 @@
 # Scheduled index update (systemd timer)
 
-`spherex-index.timer` starts `spherex-index.service` once a day (03:30 server time, up to 30 min random delay).
+`spherex-index.timer` starts `spherex-index.service` once a week, Sunday 03:30 server time (UTC), up to 30 min random delay.
 The service runs `src/utils/index/pipeline.py` in a one-off container of the `app` image, so it uses the same
 code and database as the site. Only new or changed files are read (by ETag); a run that finds another run
 in progress (Postgres advisory lock) logs "skipped" and exits.

@@ -1,10 +1,10 @@
-# Daily run of spherex-index.service.
+# Weekly run of spherex-index.service, night from Saturday to Sunday.
 [Unit]
-Description=Daily SPHEREx frame index update
+Description=Weekly SPHEREx frame index update
 
 [Timer]
 # Server local time.
-OnCalendar=*-*-* 03:30:00
+OnCalendar=Sun *-*-* 03:30:00
 RandomizedDelaySec=30min
 # Run at boot if the server was off at the scheduled time.
 Persistent=true
