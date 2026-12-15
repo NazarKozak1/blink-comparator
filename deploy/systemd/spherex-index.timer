@@ -1,0 +1,13 @@
+# Daily run of spherex-index.service.
+[Unit]
+Description=Daily SPHEREx frame index update
+
+[Timer]
+# Server local time.
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=30min
+# Run at boot if the server was off at the scheduled time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

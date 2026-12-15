@@ -39,9 +39,14 @@ def build_row(s3, cfg: IndexConfig, key: str, etag: str) -> dict:
     return {**path_info, **header, "path": key, "etag": etag}
 
 
-def run(cfg: IndexConfig) -> RunStats:
-    s3 = make_client(cfg)
+def run(cfg: IndexConfig) -> RunStats | None:
+    """Returns None if another run holds the lock: overlapping runs could deprecate present files."""
     conn = db.connect(cfg.dsn)
+    if not db.try_lock_run(conn):
+        conn.close()
+        log.warning("another index run is in progress: skipped")
+        return None
+    s3 = make_client(cfg)
     db.ensure_schema(conn)
     run_id = db.start_run(conn, cfg.scope)
     stats = RunStats()
