@@ -34,7 +34,16 @@ export function readUrl() {
   return true;
 }
 
+// The field goes into the address only on the views that show it (Explore, Analytics); Home is plain "/",
+// Sky sphere "/#sphere". The open field stays in memory, so Explore brings it back with its parameters.
 export function writeUrl() {
+  const v = location.hash.slice(1);
+  if (v !== "explore" && v !== "analytics") {
+    if (location.search || v === "home") {
+      try { history.replaceState(null, "", location.pathname + (v === "home" ? "" : location.hash)); } catch (e) { /* file:// */ }
+    }
+    return;
+  }
   if (!S.q) return;
   const p = { q: S.q, det: S.det, fov: S.fov, mode: S.mode, i: S.i, method: S.method };
   if (S.orig) p.orig = 1;
