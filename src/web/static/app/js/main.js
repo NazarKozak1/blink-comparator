@@ -11,6 +11,7 @@ import { $ } from "./util.js";
 
 const V = ["home", "explore", "sphere", "sphere-classic", "analytics", "object"];   // sphere-classic: no menu button
 
+let routed = "";   // the address route() last settled on
 function route() {
   let h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("a-")) { location.replace("/blog/" + encodeURIComponent(h.slice(2))); return; }   // old article links
@@ -33,6 +34,7 @@ function route() {
   if (h === "analytics") analytics.render();
   if (h !== "explore" && $("play").textContent !== "▶") explore.toggle();
   writeUrl();
+  routed = location.href;
 }
 function go(v) { location.hash = v; route(); }
 
@@ -56,7 +58,11 @@ explore.onField(() => {
   if (!$("v-analytics").hidden) analytics.render();
 });
 
-addEventListener("hashchange", route);
+// Back / Forward between "/" and "/?q=…#explore" changes more than the hash, so hashchange may not come:
+// popstate routes too, but only once per address (go() routes at once, the events that follow are skipped)
+const reroute = () => { if (location.href !== routed) route(); };
+addEventListener("hashchange", reroute);
+addEventListener("popstate", reroute);
 // the logo is a link to "/" (a new tab works); a plain click switches the view without reloading
 $("logo").onclick = (e) => {
   if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
