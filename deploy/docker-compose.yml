@@ -12,6 +12,7 @@ services:
     build: ..
     environment:
       SPHEREX_DSN: "postgresql://spherex:${DB_PASSWORD}@db:5432/spherex"
+      SITE_URL: "https://blink-comparator.de"   # absolute links in page previews
     depends_on: [db]
     restart: unless-stopped
     mem_limit: 2g

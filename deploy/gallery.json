@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Helix Nebula",
+    "description": "A dying Sun-like star has blown off its outer layers into a glowing ring, about 650 light-years away. Our Sun will end the same way in some 5 billion years. Detector D3 (1.6–2.4 µm), 30′ field.",
+    "image_path": "gallery/helix-nebula.jpg",
+    "link": "/?q=337.4108+-20.8372&det=3&fov=30&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": true,
+    "position": 1,
+    "observed_on": "2025-05-23"
+  },
+  {
+    "title": "Carina Nebula",
+    "description": "One of the biggest star nurseries in our galaxy, 7,500 light-years away. At 3.3 µm warm dust and organic molecules glow along the edges of the dust pillars; the bright star at the top is Eta Carinae. Detector D4, one frame at 3.35 µm, 30′ field.",
+    "image_path": "gallery/carina-nebula.jpg",
+    "link": "/?q=161.2650+-59.8667&det=4&fov=30&mode=frames&i=3&method=minmax&band=13#explore",
+    "is_featured": true,
+    "position": 2,
+    "observed_on": "2026-06-25"
+  },
+  {
+    "title": "Whirlpool Galaxy",
+    "description": "A spiral galaxy tugging at its small companion NGC 5195, about 30 million light-years away. In near-infrared the light of billions of stars traces its arms. Detector D2 (1.1–1.6 µm), 15′ field.",
+    "image_path": "gallery/whirlpool-galaxy.jpg",
+    "link": "/?q=202.4696+47.1952&det=2&fov=15&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": true,
+    "position": 3,
+    "observed_on": "2025-05-09"
+  },
+  {
+    "title": "Cigar Galaxy",
+    "description": "A galaxy seen edge-on that makes stars about ten times faster than the Milky Way, 12 million light-years away. Detector D4 (2.4–3.8 µm), 12′ field.",
+    "image_path": "gallery/cigar-galaxy.jpg",
+    "link": "/?q=148.9685+69.6797&det=4&fov=12&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": true,
+    "position": 4,
+    "observed_on": "2025-10-06"
+  },
+  {
+    "title": "Omega Nebula",
+    "description": "A cloud of gas and dust lit by young hot stars, about 5,500 light-years away. In this infrared light its glowing gas forms a silhouette that looks like a person. Detector D5 (3.8–4.4 µm), 30′ field.",
+    "image_path": "gallery/omega-nebula.jpg",
+    "link": "/?q=275.1958+-16.1717&det=5&fov=30&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": false,
+    "position": 5,
+    "observed_on": "2026-08-29"
+  },
+  {
+    "title": "Crab Nebula",
+    "description": "What is left of a star whose explosion was seen from Earth in 1054. Its gas is still flying apart at about 1,500 km/s. Detector D3 (1.6–2.4 µm), 10′ field.",
+    "image_path": "gallery/crab-nebula.jpg",
+    "link": "/?q=83.6331+22.0145&det=3&fov=10&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": false,
+    "position": 6,
+    "observed_on": "2025-09-18"
+  },
+  {
+    "title": "Antennae Galaxies",
+    "description": "Two galaxies in the middle of a collision, about 45 million light-years away. Gravity is tearing long tails of stars out of both. Detector D2 (1.1–1.6 µm), 10′ field.",
+    "image_path": "gallery/antennae-galaxies.jpg",
+    "link": "/?q=180.4708+-18.8675&det=2&fov=10&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": false,
+    "position": 7,
+    "observed_on": "2025-05-22"
+  },
+  {
+    "title": "Cat’s Paw Nebula",
+    "description": "One of the most active nurseries of massive stars in our galaxy, about 5,500 light-years away in Scorpius. Detector D5 (3.8–4.4 µm), 30′ field.",
+    "image_path": "gallery/cats-paw-nebula.jpg",
+    "link": "/?q=260.0800+-35.8600&det=5&fov=30&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": false,
+    "position": 8,
+    "observed_on": "2025-08-20"
+  },
+  {
+    "title": "Flame Nebula",
+    "description": "A glowing cloud next to Alnitak in Orion’s Belt, 1,400 light-years away. Infrared looks through its dark dust lane at the young star cluster hidden inside. Detector D3 (1.6–2.4 µm), 15′ field.",
+    "image_path": "gallery/flame-nebula.jpg",
+    "link": "/?q=85.4200+-1.9000&det=3&fov=15&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": false,
+    "position": 9,
+    "observed_on": "2025-09-17"
+  },
+  {
+    "title": "Sombrero Galaxy",
+    "description": "A galaxy seen almost edge-on, about 30 million light-years away, with a huge glowing bulge and a thin disk. Detector D2 (1.1–1.6 µm), 12′ field.",
+    "image_path": "gallery/sombrero-galaxy.jpg",
+    "link": "/?q=189.9976+-11.6231&det=2&fov=12&mode=stacks&i=0&method=minmax#explore",
+    "is_featured": false,
+    "position": 10,
+    "observed_on": "2025-05-30"
+  }
+]

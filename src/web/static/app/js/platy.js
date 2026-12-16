@@ -22,7 +22,7 @@ var VIEWS=["explore","sphere","sphere-classic","analytics"];
 var G=["Hi! What’s on the map today?","Hello! Which coordinates are we exploring today?","Welcome back! Ready to catch something that moves?","Hey! Shall we compare some infrared photos?","Let’s find something new in the sky.","Good to see you! Pick a spot and press play."];
 var seen=false,tm,pos=null;
 try{seen=localStorage.getItem("platy-tour")==="1";pos=JSON.parse(localStorage.getItem("platy-pos")||"null")}catch(e){}
-function view(){var h=location.hash.slice(1);return h.indexOf("a-")===0?"article":VIEWS.indexOf(h)>=0?h:"home"}
+function view(){var h=location.hash.slice(1);return VIEWS.indexOf(h)>=0?h:"home"}
 function mark(){document.body.dataset.v=view()}
 function clr(){clearTimeout(tm)}
 function fit(){b.style.transform="";if(b.hidden)return;var r=b.getBoundingClientRect(),dx=0;if(r.right>innerWidth-8)dx=innerWidth-8-r.right;if(r.left+dx<8)dx=8-r.left;b.style.transform="translateX("+dx+"px)"}
@@ -44,7 +44,7 @@ function tour(){hide();if(window.__tour)window.__tour()}
 function asked(){try{localStorage.setItem("platy-tour","1")}catch(e){}seen=true}
 function ask(t,no){clr();say(t);btn("cta","Yes",tour);btn("ghost",no,hide);fit()}
 mb.onclick=function(){if(mv)return;if(!b.hidden){hide();return}ask("Hi! Want a quick tour of the site?","Not now")};
-$("binfo").onclick=tour;$("hcont").onclick=function(){$("d-cont").showModal()};
+$("hcont").onclick=function(){$("d-cont").showModal()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!b.hidden&&!document.querySelector("dialog[open]"))hide()});
 addEventListener("hashchange",function(){mark();if(!b.hidden)hide()});
 mark();apply();

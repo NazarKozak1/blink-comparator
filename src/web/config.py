@@ -3,6 +3,8 @@ import os
 
 BUCKET = "nasa-irsa-spherex"
 DSN = os.getenv("SPHEREX_DSN", "postgresql://spherex:spherex@localhost:5435/spherex")
+# Public address for absolute links in page previews (og:image); empty = the address of the request.
+SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
 
 PIXEL_ARCSEC = 6.15
 HEAD_BYTES = 120_000                  # primary + IMAGE headers incl. SIP coefficients

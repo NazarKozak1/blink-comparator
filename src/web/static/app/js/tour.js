@@ -9,11 +9,11 @@ import { $ } from "./util.js";
 // s: cut-outs; an array inside is one cut-out around several elements. The first cut-out is the main one (scrolled to).
 // click: a click inside a cut-out goes on; then: after a pause the tour does the action itself and shows its cut-outs.
 const STEPS = [
-  { t: "Start here", s: ["#v-home [data-go=explore]", "nav [data-v=explore]"], view: "home", click: true,
-    x: "Click Explore to start." },
+  { t: "Start here", s: ["#v-home [data-go=explore]"], view: "home", click: true,
+    x: "Got coordinates or a name? Click here to start." },
   { t: "Search", s: [[".search .qbox", "#go", ".search [data-go=random]"]],
     x: "Enter coordinates or a name — you get every SPHEREx photo of that place — or use Random patch." },
-  { t: "Sky sphere", s: ["nav [data-v=sphere]"],
+  { t: "Sky sphere", s: ["#site-nav [data-v=sphere]"],
     x: "A map of the sky with real stars and constellations. From there you can open any place in Explore." },
   { t: "View modes", s: ["#mode"], x: "Now let’s see how the four views differ." },
   { t: "Frames", s: ["#stage", "#mode [data-v=frames]"], mode: "frames",
@@ -265,7 +265,7 @@ function onClick(e) {
   if (T.cur.some((h) => e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h)) go(T.i + 1);
 }
 
-// Home and articles: from the first step; Explore, Sky sphere and Analytics: straight to the tool steps.
+// Home: from the first step; Explore, Sky sphere and Analytics: straight to the tool steps.
 export function start() {
   if (T) return;
   const saved = snapshot(), first = TOOLS.includes(viewOf()) ? 1 : 0;
