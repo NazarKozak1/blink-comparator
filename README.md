@@ -1,6 +1,6 @@
-# Star Platinum: blink-comparator for SPHEREx
+# Blink Comparator: a sky viewer for SPHEREx
 
-Star Platinum is a web viewer that turns the public NASA SPHEREx all-sky survey into a modern blink comparator.
+Blink Comparator is a web viewer that turns the public NASA SPHEREx all-sky survey into a modern blink comparator.
 Enter a name or sky coordinates and you get every SPHEREx frame that covers that place, ordered by date and
 infrared band. You can step through single frames, stack each visit, blink two epochs with identical contrast, or
 subtract them. The aim is to see what moved or changed brightness. A click on a source measures its 0.75–5 µm
@@ -169,6 +169,7 @@ Environment:
 |---|---|---|
 | `SPHEREX_DSN` | `postgresql://spherex:spherex@localhost:5435/spherex` | Postgres connection string of the frame index |
 | `DB_PASSWORD` | – | used by `deploy/docker-compose.yml` for the production database |
+| `SITE_URL` | – (the request's own address) | public address for absolute links in page previews (`og:image`); `https://blink-comparator.de` in `deploy/docker-compose.yml` |
 
 No API keys are needed: S3, SIMBAD and the Gaia archive are queried anonymously.
 
@@ -184,18 +185,59 @@ No API keys are needed: S3, SIMBAD and the Gaia archive are queried anonymously.
   - `.github/workflows/deploy.yml` deploys `main` over SSH after a successful CI run (`git pull`,
     `docker compose up -d --build`). Host, user and key are repository secrets.
 
+## Gallery
+
+The home page shows the featured rows of the `gallery` table, which lives in the same database as the frame
+index; `/gallery` shows all rows, with a full-screen viewer (`/gallery#photo-<id>` opens one photo). Picture files go to `src/web/static/gallery/` and are committed, so a deploy ships them. Rows are
+managed with `python -m src.utils.gallery` (`list`, `add`, `set`, `remove`, `dump`, `load`; see the script's
+docstring). Pictures look as on the site: the grey stack from `/api/stack.png` multiplied by its detector's colour
+(`DET` in `src/web/static/app/js/util.js`), and the row's link opens the same detector, so the colour matches after a click:
+
+```bash
+# locally
+.venv/Scripts/python -m src.utils.gallery add helix-nebula.jpg "Helix Nebula" "/?q=337.4108+-20.8372&det=3&fov=30&mode=stacks&i=0#explore" --date 2025-05-23 --featured
+.venv/Scripts/python -m src.utils.gallery dump > deploy/gallery.json   # commit it with the pictures
+# on the server: the app container already has SPHEREX_DSN, the database is not exposed outside Docker
+cd ~/blink-comparator/deploy && docker compose run --rm -T app python -m src.utils.gallery load - < gallery.json
+```
+
+## Blog
+
+Articles are Markdown files in `content/blog/<slug>.md` (the file name is the address: `/blog/<slug>`), with a
+YAML header:
+
+```yaml
+---
+title: "How to spot a moving object in infrared photos"
+topic: tutorials            # one of TOPICS in src/web/blog.py (tutorials, dev)
+date: 2026-11-05
+description: "Lead under the title, also the text of the card on /blog."
+thumb: /static/blog/diff.svg                  # optional: picture of the card
+cover: /static/blog/barnards-star.jpg         # optional: picture under the lead
+cover_alt: "…"
+cover_caption: "…"
+try: "/?q=17h57m47.1s+%2B4d46m03s&det=6&fov=12&mode=blink#explore"   # optional: "Try it yourself"
+try_text: "…"
+draft: true                 # optional: not shown
+---
+```
+
+Pictures go to `src/web/static/blog/`. Reading time is counted from the words; "Next in …" is the next older
+post of the same topic. A pushed commit to `main` publishes the article (the deploy rebuilds the image).
+
 ## Tests
 
 ```bash
 .venv/Scripts/python -m pytest tests
 ```
 
-80 unit tests cover:
+116 unit tests cover:
 - FITS header parsing, stacking, epoch differences, time windows and visits;
 - photometry and spectral features;
 - catalog proper-motion propagation and merging;
 - the motion lookup (Gaia → SIMBAD fallback, cache TTL);
-- "objects near a point", name search and preset consistency.
+- "objects near a point", name search and preset consistency;
+- gallery image paths and links, the gallery and blog pages, article files.
 
 ## Limitations
 

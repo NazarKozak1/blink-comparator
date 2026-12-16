@@ -29,6 +29,7 @@ const D = {
 export const field = () => D;
 const listeners = [];
 export const onField = (f) => listeners.push(f);
+export const hasField = () => !!D.info;
 
 const tipHtml = (t) => `<span class="tip" tabindex="0" role="note" data-t="${t}">i</span>`;
 const DIFF_TIP = "Diff shows what changed between two visits. Very slow movers, which shift by less than about one star width between visits, and very fast ones, which smear into a streak within one visit, do not show up here. Seeing nothing does not mean nothing is there.";
@@ -638,7 +639,7 @@ export function clear() {
 }
 
 // ---------- layout: the picture fits the window height (two columns, from 900 px) ----------
-const STAGE_MIN = 360;
+const STAGE_MIN = 260;   // so a ~560 px tall window (1920×1080 at 150 % with a bookmarks bar) does not scroll
 export function fitStage() {
   const stages = $("stages"), list = [$("stage"), $("stage2")];
   const on = innerWidth >= 900 && !$("v-explore").hidden;

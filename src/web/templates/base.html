@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Blink Comparator{% endblock %}</title>
+<meta name="description" content="{% block description %}Compare NASA SPHEREx infrared photos of the same patch of sky, taken months apart.{% endblock %}">
+<link rel="icon" href="/static/app/favicon.ico" sizes="any">
+<link rel="icon" href="/static/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/static/app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700{% block fonts %}{% endblock %}&display=swap">
+<link rel="stylesheet" href="/static/site/site.css">
+{% block head %}{% endblock %}
+</head>
+<body class="{{ 'sky' if starfield else 'plain' }}">
+{% if starfield %}<canvas id="anim" aria-hidden="true"></canvas>{% endif %}
+<div class="page">
+  <header class="site-header">
+    <a class="home-link" href="/">Blink <span>Comparator</span></a>
+    <nav class="nav" aria-label="Site">
+      <a class="nav-link" href="/#explore">Explore</a>
+      <a class="nav-link" href="/#sphere">Sky sphere</a>
+      <a class="nav-link" href="/gallery"{% if current == "gallery" %} aria-current="page"{% endif %}>Gallery</a>
+      <a class="nav-link" href="/blog"{% if current == "blog" %} aria-current="page"{% endif %}>Blog</a>
+    </nav>
+    <div class="nav-tools">
+      <button type="button" class="pill" id="support-open" aria-haspopup="dialog">Support</button>
+    </div>
+  </header>
+{% block content %}{% endblock %}
+</div>
+
+<dialog class="support" id="support" aria-labelledby="support-title">
+  <h2 id="support-title">Contact and support</h2>
+  <p>Support is still in development, so there is no contact form yet. Write to us by email.</p>
+  <p class="mail"><a href="mailto:support@blink-comparator.de">support@blink-comparator.de</a></p>
+  <p class="who">About the author: <a href="https://www.linkedin.com/in/nazar-kozak-data/" target="_blank" rel="noopener">Nazar Kozak on LinkedIn</a></p>
+  <button type="button" class="pill" id="support-close">Close</button>
+</dialog>
+
+<script src="/static/site/site.js"></script>
+{% if starfield %}<script src="/static/app/js/ambient.js"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

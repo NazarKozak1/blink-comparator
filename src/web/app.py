@@ -18,6 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+import psycopg
 from astropy.wcs import WCS
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
@@ -31,7 +32,7 @@ from .image_processing import (Rendered, cutout_png, diff_png, grid_wcs, grid_wo
                                significance, stack_png, subtract_background)
 from .spectral import band_edges, band_of, wavelength
 from .stacks import build_stack, stack_sigma
-from . import catalogs, photometry, spectrum as spec
+from . import catalogs, gallery, pages, photometry, spectrum as spec
 from .windows import WINDOW_KINDS, as_utc, split, spread_over_epochs
 from . import warmup
 
@@ -51,6 +52,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="SPHEREx demo", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(pages.router)      # /gallery (server-rendered pages)
 Background = Literal["median", "zodi", "raw"]
 Stretch = Literal["faint", "normal", "bright"]
 
@@ -139,6 +141,17 @@ def warmup_status():
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return FileResponse("src/web/static/app/favicon-32.png")
+
+@app.get("/api/gallery")
+def gallery_items(featured: bool = False):
+    """Gallery pictures in display order (position, then id); featured=1: only those for the home page.
+    image: URL of the picture; link: page a click opens."""
+    try:
+        rows = gallery.items(featured)
+    except psycopg.OperationalError:
+        raise HTTPException(503, "gallery database is unavailable")
+    return {"items": [{**r, "image": gallery.image_url(r["image_path"])} for r in rows]}
+
 
 @app.get("/api/random")
 def random_point(detector: int = Query(6, ge=1, le=6)):

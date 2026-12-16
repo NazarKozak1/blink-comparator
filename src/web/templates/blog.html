@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Blog — Blink Comparator{% endblock %}
+{% block description %}Mini tutorials for Blink Comparator, a viewer of NASA SPHEREx infrared photos, and notes on how it was built.{% endblock %}
+{% block content %}
+  <main class="main blog-main">
+    <h1>Blog</h1>
+    <p class="intro">Mini tutorials for the tool and notes on how it was built.</p>
+
+    <div class="topics" role="group" aria-label="Topic">
+      {% for t in topics %}
+      <button type="button" data-topic="{{ t.id }}" aria-pressed="{{ 'true' if t.id == topic else 'false' }}">{{ t.label }}<span class="count">{{ counts[t.id] }}</span></button>
+      {% endfor %}
+    </div>
+
+    <div class="posts">
+      {% for a in articles %}
+      <a class="card" href="{{ a.url }}" data-topic="{{ a.topic.id }}"{% if topic != "all" and a.topic.id != topic %} hidden{% endif %}>
+        <div class="thumb" aria-hidden="true">{% if a.thumb %}<img src="{{ a.thumb }}" alt="" loading="lazy">{% endif %}</div>
+        <div class="card-body">
+          <div class="meta"><span class="tag">{{ a.topic.tag }}</span>{{ a.date|day }} · {{ a.minutes }} min read</div>
+          <div class="card-title">{{ a.title }}</div>
+          <div class="card-desc">{{ a.description }}</div>
+        </div>
+      </a>
+      {% endfor %}
+      <p class="empty"{% if counts[topic] %} hidden{% endif %}>No posts in this topic yet.</p>
+    </div>
+  </main>
+{% endblock %}
+{% block scripts %}<script src="/static/site/blog.js"></script>{% endblock %}
