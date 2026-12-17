@@ -4,7 +4,7 @@ import * as TL from "./timeline.js";
 import * as AP from "./aperture.js";
 import * as SP from "./spectrum.js";
 import * as CAT from "./catalog.js";
-import { magOf, searchRadius } from "./nearby.js";
+import { magOf, searchRadius, sepArcsec } from "./nearby.js";
 import { focusedOpen } from "./windows.js";
 import { BAND_INTRO, BAND_NOTES, ColourBand } from "./colourband.js";
 import { PRESETS } from "./presets.js";
@@ -419,7 +419,7 @@ function infoDl(p) {
 }
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mag = (o) => [o.v != null ? "V " + o.v.toFixed(1) : "", o.g != null ? "G " + o.g.toFixed(1) : ""].filter(Boolean).join(" · ");
-const OBJ_TIP = "Known objects near the point you clicked, from SIMBAD and Gaia DR3, at their positions on the date of this picture (moved by their proper motion). The search radius grows with the field of view: the size of a star image or about 10 screen pixels, whichever is larger, at most 60″; a bright star also counts from further away, as its image is wider. Brightest in the infrared first: K (2MASS), else G (Gaia). Click a name to mark its exact position.";
+const OBJ_TIP = "Known objects near the point you clicked, from SIMBAD and Gaia DR3, at their positions on the date of this picture (moved by their proper motion). The search radius grows with the field of view: the size of a star image or about 10 screen pixels, whichever is larger, at most 60″; a bright star also counts from further away, as its image is wider. Brightest in the infrared first: K (2MASS), else G (Gaia). When the Spectrum circle snaps to a star, the distance from that measured source is shown too. Click a name to mark its exact position.";
 
 // PSF width of what is shown: the frame's, or the median of the photos of the stack / visit
 function psfNow() {
@@ -441,12 +441,15 @@ function objectsHtml() {
   const note = CAT.sourcesNote();
   if (CAT.C.status === "error" || !D.info) return head + "<p class='note'>" + (note || "No catalog data.") + "</p>";
   const psf = psfNow(), peakR = Math.max(psf || 6.6, 2 * PIXEL_ARCSEC);
-  const list = CAT.near(D.pin, r, curTime(), psf, D.pin.peaks, peakR).map((o) => {
+  // the source the spectrum circle snapped to, if it was found on this very picture
+  const src = D.pin.src && D.pin.src.t === curTime() ? D.pin.src : null;
+  const list = CAT.near(D.pin, r, curTime(), psf, (D.pin.peaks || []).concat(src ? [src] : []), peakR).map((o) => {
     const m = magOf(o);
+    const fromSrc = src ? sepArcsec(o.ra, o.dec, src.ra, src.dec).toFixed(1) + "″ from the measured source" : "";
     return "<li><button type='button' class='orow' data-n='" + esc(o.name) + "' aria-pressed='" + (o.name === D.mark) + "' "
       + "title='Mark its position on the picture'><b>" + esc(o.name) + "</b><span class='ot'>" + esc(o.type) + "</span>"
       + (o.planets ? "<span class='op'>" + o.planets + " known planet" + (o.planets > 1 ? "s" : "") + "</span>" : "")
-      + "<span class='om mono'>" + [m ? m[0] + " " + m[1].toFixed(1) : "", o.dist.toFixed(1) + "″ from click", o.source].filter(Boolean).join(" · ")
+      + "<span class='om mono'>" + [m ? m[0] + " " + m[1].toFixed(1) : "", fromSrc, o.dist.toFixed(1) + "″ from click", o.source].filter(Boolean).join(" · ")
       + "</span></button></li>";
   }).join("");
   return head + (list ? "<ul class='objs'>" + list + "</ul>" : "<p class='note'>No known object nearby.</p>")
@@ -617,7 +620,9 @@ export function init() {
     onPoint: (p) => newPin(p, false) });
   $("pin").addEventListener("click", onObjectClick);
   SP.init({ epochs: () => D.epochs, epochIndex: () => (D.epochs.length ? nearest(D.epochs, curTime(), (e) => (e.t0 + e.t1) / 2) : -1),
-    shown, onClose: () => ring2() });
+    shown, onClose: () => { if (D.pin?.src) { D.pin.src = null; pinPanel(); } ring2(); },
+    // the source the Ring circle snapped to on the shown picture: distances in the pin panel are also given from it
+    onSource: (s) => { if (!D.pin?.tool) return; D.pin.src = s && { ...s, t: curTime() }; pinPanel(); } });
   TL.init({ D, items, curTime, select, selectB, stop });
   CAT.onChange(() => { if (D.pin) pinPanel(); markDot(); });
   viewFold();
