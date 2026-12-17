@@ -21,7 +21,13 @@
         <button class="g-tile" type="button" data-index="{{ loop.index0 }}" aria-label="Open {{ p.title }} full screen">
           <img src="{{ p.image }}" alt="{{ p.title }}" loading="{{ 'eager' if loop.index <= 3 else 'lazy' }}" decoding="async">
         </button>
-        <div class="g-under"><span class="g-date">{{ p.observed_on|day }}</span><a href="{{ p.link }}" aria-label="Open {{ p.title }} in Blink Comparator">Open →</a></div>
+        <div class="g-under">
+          <div class="g-text">
+            <span class="g-name">{{ p.title }}</span>
+            {% set meta = [p.band, p.observed_on|day]|select|join(" · ") %}{% if meta %}<span class="g-meta">{{ meta }}</span>{% endif %}
+          </div>
+          <a href="{{ p.link }}" aria-label="Open {{ p.title }} in Blink Comparator">Open →</a>
+        </div>
       </div>
       {% endfor %}
     </div>
