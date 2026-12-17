@@ -3,6 +3,7 @@ import re
 from datetime import date
 
 import psycopg
+import pytest
 from starlette.requests import Request
 
 from src.web import gallery, pages
@@ -43,6 +44,26 @@ def test_gallery_page_lists_photos(monkeypatch):
     assert [p["id"] for p in data] == [7, 3]                   # #photo-<id> uses the row id, order is kept
     assert data[0]["image"] == "/static/gallery/orion.jpg" and data[0]["date"] == "6 Sep 2025"
     assert data[1]["date"] == ""
+
+
+@pytest.mark.parametrize("link, want", [
+    ("/?q=337.4108+-20.8372&det=3&fov=30&mode=stacks&i=0&method=minmax#explore", "D3 · 1.62–2.42 µm"),
+    ("/?q=161.2650+-59.8667&det=4&fov=30&mode=frames&i=3&method=minmax&band=13#explore", "D4 · 3.34–3.43 µm"),
+    ("/?q=83.8221+-5.3911&mode=blink#explore", ""),                  # no detector in the link
+    ("/?q=1+2&det=9#explore", ""), ("/?q=1+2&det=x#explore", ""), ("#sphere", ""),
+])
+def test_band_text(link, want):
+    assert pages.band_text(link) == want
+
+
+def test_gallery_card_shows_title_band_and_date(monkeypatch):
+    rows = [{**ROWS[0], "link": "/?q=83.8221+-5.3911&det=3&mode=stacks#explore"}, ROWS[1]]
+    status, html = page(monkeypatch, lambda featured=False: rows)
+    assert status == 200
+    assert '<span class="g-name">Orion &lt;Nebula&gt;</span>' in html
+    assert '<span class="g-meta">D3 · 1.62–2.42 µm · 6 Sep 2025</span>' in html
+    assert '<span class="g-name">R Draconis</span>' in html
+    assert html.count('class="g-meta"') == 1                  # neither detector nor date: no empty line
 
 
 def test_gallery_page_empty(monkeypatch):

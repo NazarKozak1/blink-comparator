@@ -2,13 +2,15 @@
 The tool itself stays a single page at / (static/app)."""
 from datetime import date
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import psycopg
 from fastapi import APIRouter, Request
 from fastapi.templating import Jinja2Templates
 
 from . import blog, gallery
-from .config import SITE_URL
+from .config import DETECTOR_RANGE_UM, N_BANDS, SITE_URL
+from .spectral import band_edges
 
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
@@ -24,13 +26,30 @@ def day(d: date | None) -> str:
 templates.env.filters["day"] = day
 
 
+def band_text(link: str) -> str:
+    """'D3 · 1.62–2.42 µm' from the det parameter of a gallery link, or one band's range with band=1..17;
+    '' when the link names no detector."""
+    q = parse_qs(urlsplit(link).query)
+    try:
+        det, band = int(q["det"][0]), int(q.get("band", ["0"])[0])
+    except (KeyError, ValueError):
+        return ""
+    if det not in DETECTOR_RANGE_UM:
+        return ""
+    lo, hi = DETECTOR_RANGE_UM[det]
+    if 1 <= band <= N_BANDS:
+        edges = band_edges(det)
+        lo, hi = edges[band - 1], edges[band]
+    return f"D{det} · {lo:.2f}–{hi:.2f} µm"
+
+
 def gallery_photos() -> list[dict] | None:
     """Gallery rows for the page, in display order; None when the database is down."""
     try:
         rows = gallery.items()
     except psycopg.OperationalError:
         return None
-    return [{**r, "image": gallery.image_url(r["image_path"])} for r in rows]
+    return [{**r, "image": gallery.image_url(r["image_path"]), "band": band_text(r["link"])} for r in rows]
 
 
 @router.get("/gallery")

@@ -16,7 +16,7 @@ const W = 560, H = 300, M = { l: 58, r: 12, t: 22, b: 38 };   // plot box
 const METHODS = [["point", "Ring background"], ["extended", "Sky-model background"]];   // mode as /api/spectrum takes it
 
 // cra / cdec: the place picked (a visit change snaps again from it); ra / dec: the circle on screen (snapped for Ring)
-let ctx = null;          // {epochs(), epochIndex(), shown(), onClose()}
+let ctx = null;          // {epochs(), epochIndex(), shown(), onClose(), onSource({ra, dec} | null): where Ring snapped}
 const P = { seq: 0, cra: 0, cdec: 0, ra: 0, dec: 0, r: CLICK_R, mode: "point", exact: false, looking: false, snapped: false,
   snr: null, blend: false, nSrc: 1, note: "", motion: null, ea: -1, eb: -1, A: null, B: null, features: [], warnings: [],
   cmpNote: "", ratio: null, conf: {}, ctrl: null, busy: false };
@@ -121,6 +121,7 @@ export async function open(pick) {
     if (q && !q.snapped && !P.exact) P.note = "No point source found here";
     AP.show(P.ra, P.dec, P.r, P.blend, P.mode);
   }
+  ctx.onSource?.(P.mode === "point" && P.snapped ? { ra: P.ra, dec: P.dec } : null);
   run(seq);
 }
 
@@ -176,6 +177,9 @@ const detList = (ds) => {           // [1,2,3,4] -> "D1–D4", [1,3] -> "D1, D3"
 const pointsOf = (res) => (res ? Object.values(res.dets).flat() : []);
 const allDone = (res) => !!res && Object.values(res.status).every((x) => x === "ok" || x === "err");
 const satDets = () => P.warnings.filter((w) => w.kind === "saturated").map((w) => w.detector);
+// A point not to trust: its detector is saturated, or (Ring) bad pixels were left out of its circle, a saturated
+// core; /api/features and ratioBy skip such points too. sat: Set of saturated detectors.
+const untrusted = (p, sat) => sat.has(p.detector) || (P.mode === "point" && p.n_bad_pixels > 0);
 
 async function run(seq) {
   P.features = []; P.warnings = []; P.B = null; P.ratio = null; P.cmpNote = ""; P.conf = {}; P.motion = null;
@@ -434,35 +438,56 @@ function plot() {
   for (let l = 1; l <= 5; l++) g.push(`<line class="sp-grid" x1="${x(l)}" x2="${x(l)}" y1="${M.t}" y2="${H - M.b}"/><text class="sp-ax" x="${x(l)}" y="${H - M.b + 14}" text-anchor="middle">${l}</text>`);
   g.push(`<text class="sp-ax" x="${(M.l + W - M.r) / 2}" y="${H - 4}" text-anchor="middle">wavelength, µm</text>`);
   const ticks = useLog ? range10(lo, hi) : nice(lo, hi);
-  ticks.forEach((v) => g.push(`<line class="sp-grid" x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/><text class="sp-ax" x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmtFlux(v)}</text>`));
-  g.push(`<text class="sp-ax" transform="translate(12 ${(M.t + H - M.b) / 2}) rotate(-90)" text-anchor="middle">flux, µJy${useLog ? " (log)" : ""}</text>`);
+  const ax = useLog ? { title: "flux (log)", label: logTick } : linAxis(ticks, lo, hi);
+  ticks.forEach((v) => g.push(`<line class="sp-grid" x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/><text class="sp-ax" x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${ax.label(v)}</text>`));
+  g.push(`<text class="sp-ax" transform="translate(12 ${(M.t + H - M.b) / 2}) rotate(-90)" text-anchor="middle">${ax.title}</text>`);
   // detector ranges along the bottom
   DET.forEach((d) => g.push(`<line x1="${x(d[1]) + 1}" x2="${x(d[2]) - 1}" y1="${H - M.b}" y2="${H - M.b}" stroke="${d[3]}" stroke-width="3"/>`));
   marks = [];
+  // untrusted points: grey, see-through, no error bar, behind the others
+  const sat = new Set(satDets()), back = [], front = [];
   const dotsOf = (pts, which) => pts.forEach((p) => {
-    const cx = x(p.lambda_um), col = DET[p.detector - 1][3];
+    const cx = x(p.lambda_um), col = DET[p.detector - 1][3], bad = untrusted(p, sat), out = bad ? back : front;
     if (p.upper_limit) {
       const cy = y(p.limit_ujy);
-      g.push(`<path class="sp-ul ${which}" d="M${cx} ${cy}v12m-4 -5l4 5l4 -5" stroke="${which === "B" ? "var(--vio)" : col}"/>`);
+      out.push(`<path class="sp-ul ${which}${bad ? " sat" : ""}" d="M${cx} ${cy}v12m-4 -5l4 5l4 -5" stroke="${which === "B" ? "var(--vio)" : col}"/>`);
       marks.push({ x: cx, y: cy, p, which });
       return;
     }
     const cy = y(p.flux_ujy);
+    if (bad) {
+      back.push(`<circle class="sp-sat" cx="${cx}" cy="${cy}" r="3"/>`);
+      marks.push({ x: cx, y: cy, p, which });
+      return;
+    }
     const e0 = y(p.flux_ujy - p.err_ujy), e1 = y(p.flux_ujy + p.err_ujy);
     if (Math.abs(e0 - e1) > 2) g.push(`<line class="sp-err" x1="${cx}" x2="${cx}" y1="${e0}" y2="${e1}" stroke="${which === "B" ? "var(--vio)" : col}"/>`);
-    g.push(which === "B" ? `<circle class="sp-b" cx="${cx}" cy="${cy}" r="3.5"/>` : `<circle class="sp-a" cx="${cx}" cy="${cy}" r="3.5" fill="${col}"/>`);
+    front.push(which === "B" ? `<circle class="sp-b" cx="${cx}" cy="${cy}" r="3.5"/>` : `<circle class="sp-a" cx="${cx}" cy="${cy}" r="3.5" fill="${col}"/>`);
     marks.push({ x: cx, y: cy, p, which });
   });
   dotsOf(A, "A"); dotsOf(B, "B");
+  g.push(...back, ...front);
   if (!all.length) g.push(`<text class="sp-ax" x="${W / 2}" y="${H / 2}" text-anchor="middle">${P.busy ? "Measuring…" : ""}</text>`);
   svg.innerHTML = g.join("");
   const eps = ctx.epochs();
   const lab = (k) => (eps[k] ? `Visit ${k + 1} · ${month(eps[k].start)}` : "");
   $("spw-leg").innerHTML = DET.map((d) => `<span><i style="background:${d[3]}"></i>${d[0]}</span>`).join("")
     + (P.B ? `<span><i class="a"></i>${lab(P.ea)}</span><span><i class="b"></i>${lab(P.eb)}</span>` : "")
-    + `<span><i class="ul">↓</i>upper limit (3σ)</span>`;
+    + `<span><i class="ul">↓</i>upper limit (3σ)</span>`
+    + (back.length ? `<span><i class="sat"></i>saturated (not used)</span>` : "");
 }
-const fmtFlux = (v) => (Math.abs(v) >= 1e6 ? (v / 1e6).toPrecision(2) + " Jy" : Math.abs(v) >= 1e3 ? (v / 1e3).toPrecision(3).replace(/\.?0+$/, "") + " mJy" : (+v.toPrecision(3)).toString());
+// Flux axis (values in µJy): a linear axis has one unit, by its top, in its title, the ticks are plain numbers;
+// a log axis spans decades, so each tick carries its own unit and the title none.
+const UNITS = [[1e6, "Jy"], [1e3, "mJy"], [1, "µJy"]];
+const unitOf = (v) => UNITS.find(([k]) => Math.abs(v) >= k) || UNITS[UNITS.length - 1];
+const logTick = (v) => { const [k, u] = unitOf(v); return `${+(v / k).toPrecision(3)} ${u}`; };
+function linAxis(ticks, lo, hi) {
+  const [k, u] = unitOf(Math.max(Math.abs(lo), Math.abs(hi)));
+  const step = ticks.length > 1 ? ticks[1] - ticks[0] : Math.abs(ticks[0]) || k;
+  const dec = Math.max(0, -Math.floor(Math.log10(step / k) + 1e-9));
+  return { title: `flux, ${u}`, label: (v) => (Math.abs(v) < step * 1e-6 ? 0 : v / k).toFixed(dec) };
+}
+const fmtFlux =(v) => (Math.abs(v) >= 1e6 ? (v / 1e6).toPrecision(2) + " Jy" : Math.abs(v) >= 1e3 ? (v / 1e3).toPrecision(3).replace(/\.?0+$/, "") + " mJy" : (+v.toPrecision(3)).toString());
 function range10(lo, hi) { const out = []; for (let v = lo; v <= hi * 1.001; v *= 10) out.push(v); return out; }
 function nice(lo, hi) {
   const step0 = (hi - lo) / 4, m = Math.pow(10, Math.floor(Math.log10(step0))), f = step0 / m;
@@ -484,7 +509,8 @@ function hover(e) {
     + `<span class="note">${day(p.date)}${P.B ? " · visit " + ((best.which === "A" ? P.ea : P.eb) + 1) : ""}<br>`
     + (P.mode === "point" ? `ring background, corrected ×${(p.aperture_corr || 1).toFixed(2)} for light outside the circle` : "sky-model background, no correction")
     + (p.n_bad_pixels ? ` · ${p.n_bad_pixels} bad pixel${p.n_bad_pixels > 1 ? "s" : ""} left out` : "")
-    + (p.n_warn_pixels ? ` · ${p.n_warn_pixels} flagged` : "") + "</span>";
+    + (p.n_warn_pixels ? ` · ${p.n_warn_pixels} flagged` : "") + "</span>"
+    + (untrusted(p, new Set(satDets())) ? `<br><span class="spw-no">saturated core: flux is a lower limit, not used</span>` : "");
   t.style.display = "block";
   const box = t.parentElement.getBoundingClientRect();
   let lx = e.clientX - box.left + 12, ly = e.clientY - box.top + 12;
